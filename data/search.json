@@ -1,0 +1,75 @@
+{
+  "_comment": "搜索引擎配置 —— Headers、URL、超时等参数",
+
+  "headers": {
+    "desktop": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
+      "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+      "Accept-Encoding": "gzip, deflate",
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache"
+    },
+    "mobile": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+      "Accept": "text/html,application/xhtml+xml",
+      "Accept-Language": "zh-CN,zh;q=0.9"
+    }
+  },
+
+  "engines": {
+    "bing": {
+      "homepage": "https://www.bing.com/?setlang=zh-cn",
+      "search_url": "https://www.bing.com/search?q={query_encoded}&setlang=zh-cn&cc=cn",
+      "result_selector": "li.b_algo",
+      "title_selector": "h2 a",
+      "snippet_selector": ".b_caption p, .b_lineclamp2",
+      "timeout": 5,
+      "max_results": 10
+    },
+    "ddg_html": {
+      "search_url": "https://html.duckduckgo.com/html/",
+      "result_selector": ".result",
+      "title_selector": ".result__title",
+      "snippet_selector": ".result__snippet",
+      "link_selector": ".result__url",
+      "timeout": 3,
+      "max_results": 10
+    },
+    "ddg_lite": {
+      "search_url": "https://lite.duckduckgo.com/lite/?q={query_encoded}",
+      "result_selector": "table tr",
+      "timeout": 3,
+      "max_results": 10
+    },
+    "ddgs_lib": {
+      "max_results": 5
+    }
+  },
+
+  "images": {
+    "ddg_queries": [
+      "{university} 宿舍",
+      "{university} 学生宿舍"
+    ],
+    "bing_queries": [
+      "{university} 宿舍实拍"
+    ],
+    "ddg_max_per_query": 8,
+    "ddg_max_total": 12
+  },
+
+  "scrape": {
+    "timeout": 6,
+    "max_pages": 5,
+    "max_images_per_page": 8,
+    "fallback_max_images": 40,
+    "max_total_images": 12,
+    "min_for_fallback": 3
+  },
+
+  "geocode": {
+    "nominatim_url": "https://nominatim.openstreetmap.org/search",
+    "nominatim_timeout": 5
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "_comment": "图片过滤规则 & 校名过滤规则",
+
+  "image": {
+    "dorm_keywords": [
+      "宿舍", "dorm", "寝室", "住宿", "accommodation", "apartment",
+      "房间", "room", "bedroom", "床", "卫生间", "bathroom", "空调", "洗衣",
+      "公寓", "楼", "building", "hall", "campus", "校园", "实拍", "实景",
+      "条件", "环境", "内部", "interior", "pic", "jpg", "jpeg"
+    ],
+    "noise_patterns": [
+      "nav", "icon", "logo", "ewm", "qrcode", "qr_code", "qr_",
+      "avatar", "arrow", "btn_", "loading", "spinner",
+      "pixel", "1x1", "placeholder", "default", "emoji", "favicon",
+      "share", "wechat", "weixin", "wx_", "app_",
+      "list-", "tab-", "header", "footer", "sidebar",
+      "popup", "modal", "arrow-right", "arrow-left", "bullet"
+    ],
+    "noise_domains": [
+      "wallpaper", "wallpapers", "zhhainiao", "desk", "background",
+      "shutterstock", "istockphoto", "gettyimages", "pexels", "unsplash",
+      "alibabacloud", "aliyun", "jd.com", "1688.com",
+      "tracking", "beacon", "redirect", "pixel", "clicks",
+      "taobao.com", "tmall.com", "sohu.com/a/"
+    ],
+    "min_filename_length": 5,
+    "content_selectors": [
+      "article", "main", ".content", ".article", ".post", "#content", "#article",
+      ".RichContent", ".Post-content", ".answer-content", ".article-content",
+      ".entry-content", ".post-content", ".blog-content", ".news-content",
+      ".detail-content", "#main-content", ".container", ".wrapper"
+    ],
+    "image_attrs": [
+      "src", "data-src", "data-original", "data-actualsrc", "data-lazy-src"
+    ]
+  },
+
+  "school_name": {
+    "valid_suffixes": [
+      "大学", "学院", "学校", "职业技术学院"
+    ],
+    "noise_words": [
+      "学费", "分数线", "排名", "是211", "是985", "双一流", "怎么样", "好不好",
+      "宿舍", "食堂", "图书馆", "内部网", "录取", "招生", "官网", "主页",
+      "研究生", "硕士", "博士", "专业", "就业", "地址", "电话", "邮编",
+      "校友", "留学", "考试", "真题", "答案", "教务", "选课", "课表",
+      "招聘", "教师", "校长", "校花", "校草", "贴吧", "论坛", "百度百科",
+      "研究生院", "教务处", "学生处", "财务处", "就业网", "地图", "图片",
+      "是几本", "是公办", "是民办", "简介", "继续教育", "函授", "自考",
+      "多少分", "校徽", "有哪些", "校训", "是几", "属于几", "教务系统",
+      "统一身份", "校园卡", "一卡通", "VPN", "信息门户", "网络教学",
+      "可以", "在哪", "哪个", "什么", "怎么", "吗", "？", "?", "哪所",
+      "能不能", "如何", "怎样", "最好的", "比较好", "哪个好",
+      "智慧", "一网通办", "电子邮箱", "邮箱", "服务大厅", "今日校园",
+      "医院", "实验中心", "综合楼", "附属"
+    ],
+    "org_suffixes": [
+      "学院", "学部", "系", "中心", "研究院", "研究所", "校区"
+    ],
+    "org_noise_words": [
+      "可以", "在哪", "哪个", "什么", "怎么", "吗",
+      "智慧", "VPN", "邮箱", "医院", "附属", "服务",
+      "是几", "多少", "如何", "哪所", "比较", "最好"
+    ]
+  }
+}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>院校宿舍查询系统 - 高考生宿舍环境一站式查询</title>
+  <meta name="description" content="为高考生提供全国院校宿舍环境真实查询服务，集成宿舍照片、地理位置、AI智能分析，帮你提前了解未来四年的生活环境。">
+  <meta name="keywords" content="高考,院校宿舍,大学宿舍,宿舍环境,宿舍照片,大学宿舍查询">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+</head>
+<body>
+
+  <!-- ===== Hero Section ===== -->
+  <header class="hero">
+    <div class="hero-content container">
+      <span class="hero-icon">🏠</span>
+      <h1>院校宿舍查询系统</h1>
+      <p class="hero-subtitle">提前了解大学生活的「家」</p>
+      <p class="hero-desc">检索互联网真实介绍，AI 智能分析校园环境</p>
+    </div>
+  </header>
+
+  <!-- ===== Search Section ===== -->
+  <section class="search-section" id="searchSection">
+    <div class="container">
+      <div class="search-card">
+        <form id="searchForm" class="search-form" autocomplete="off">
+          <div class="search-field">
+            <label for="uniName">🏫 院校名称 *</label>
+            <div class="autocomplete-wrapper">
+              <input type="text" id="uniName" name="uniName"
+                     placeholder="例如：清华大学、浙江大学、武汉大学..."
+                     required autocomplete="off">
+              <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+            </div>
+          </div>
+          <div class="search-field">
+            <label for="majorName">📚 专业名称（可选）</label>
+            <input type="text" id="majorName" name="majorName"
+                   placeholder="例如：计算机科学与技术、临床医学..."
+                   autocomplete="off">
+          </div>
+          <button type="submit" class="search-btn" id="searchBtn">
+            <span class="btn-text">🔍 搜索宿舍</span>
+            <span class="spinner"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Results Section ===== -->
+  <section class="results-section" id="resultsSection">
+    <div class="container">
+
+      <!-- Loading State -->
+      <div class="loading-state" id="loadingState">
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <p class="loading-text">🔍 正在搜索宿舍信息，请稍候...</p>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-state" id="errorState">
+        <div class="error-icon">😞</div>
+        <h3>搜索遇到问题</h3>
+        <p id="errorMessage">搜索服务暂时不可用</p>
+        <button class="retry-btn" id="retryBtn">🔄 重新搜索</button>
+      </div>
+
+      <!-- Empty State (initial) -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-big-icon">🏘️</div>
+        <h3>输入院校名称开始查询</h3>
+        <p>支持全国 100+ 重点院校宿舍环境检索</p>
+      </div>
+
+      <!-- Result Content -->
+      <div id="resultContent" style="display:none;">
+        <div class="result-grid">
+
+          <!-- University Info Card -->
+          <div class="card uni-info-card">
+            <div class="card-header">
+              <div class="icon icon-blue">🏫</div>
+              <h3>院校信息</h3>
+            </div>
+            <div class="card-body" id="uniInfo"></div>
+          </div>
+
+          <!-- Dormitory Conditions Card -->
+          <div class="card dorm-card">
+            <div class="card-header">
+              <div class="icon icon-green">🛏️</div>
+              <h3>宿舍条件</h3>
+            </div>
+            <div class="card-body">
+              <div class="dorm-grid" id="dormConditions"></div>
+            </div>
+          </div>
+
+          <!-- Major to College Card -->
+          <div class="card college-card">
+            <div class="card-header">
+              <div class="icon icon-purple">🏛️</div>
+              <h3>专业所属学院</h3>
+            </div>
+            <div class="card-body" id="collegeInfo"></div>
+          </div>
+
+          <!-- Map Card -->
+          <div class="card map-card">
+            <div class="card-header">
+              <div class="icon icon-green">📍</div>
+              <h3>地理位置</h3>
+              <div class="loc-toggle" id="locToggle" style="display:none;">
+                <button class="loc-btn active" id="locSchool">🏫 学校</button>
+                <button class="loc-btn" id="locCollege">🏛️ 学院</button>
+              </div>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div class="map-container" id="mapContainer"></div>
+            </div>
+          </div>
+
+          <!-- Photo Gallery Card (full width) -->
+          <div class="card card-full gallery-card">
+            <div class="card-header">
+              <div class="icon icon-orange">📸</div>
+              <h3>宿舍照片</h3>
+            </div>
+            <div class="card-body">
+              <div class="gallery-grid" id="photoGallery"></div>
+            </div>
+          </div>
+
+          <!-- Description Card -->
+          <div class="card desc-card">
+            <div class="card-header">
+              <div class="icon icon-blue">📝</div>
+              <h3>环境介绍</h3>
+            </div>
+            <div class="card-body" id="descText"></div>
+          </div>
+
+          <!-- AI Analysis Card -->
+          <div class="card analysis-card">
+            <div class="card-header">
+              <div class="icon icon-purple">🤖</div>
+              <h3>AI 环境分析</h3>
+            </div>
+            <div class="card-body" id="analysisContent"></div>
+          </div>
+
+          <!-- Sources Card (full width) -->
+          <div class="card card-full sources-card">
+            <div class="card-header">
+              <div class="icon icon-green">🔗</div>
+              <h3>信息来源</h3>
+            </div>
+            <div class="card-body">
+              <div class="source-audit-banner" id="sourceAudit" style="display:none;">
+                👀 请自行审核信息来源的准确性
+              </div>
+              <ul class="sources-list" id="sourcesList"></ul>
+            </div>
+          </div>
+
+          <!-- Disclaimer Card (full width) -->
+          <div class="card card-full disclaimer-card">
+            <div class="disclaimer-banner">
+              <div class="disclaimer-header">
+                <span class="warn-icon">⚠️</span>
+                <h4>免责声明</h4>
+              </div>
+              <ul>
+                <li>本网站宿舍信息来源于互联网公开搜索结果，仅供参考，不构成任何官方承诺或保证。</li>
+                <li>宿舍照片来源于各网页公开内容，版权归原作者所有。如涉及侵权请联系删除。</li>
+                <li>AI 环境分析由大语言模型自动生成，分析结果可能存在偏差或不准确，仅供娱乐参考。</li>
+                <li>宿舍条件可能随年份、校区、楼栋不同而有所差异，请以院校官方公布的最新信息为准。</li>
+                <li>本系统不存储用户查询记录，不对搜索结果的真实性、准确性、完整性承担任何法律责任。</li>
+                <li>使用本网站即表示您已阅读并理解以上声明。如有疑问，建议直接联系目标院校招生办确认。</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 院校宿舍查询系统 | 数据来源：互联网公开信息 | AI 分析仅供参考 | 非官方平台</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

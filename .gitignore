@@ -1,0 +1,24 @@
+# 环境变量（含API Key）
+.env
+
+# 内网穿透工具
+natapp.exe
+run_natapp.bat
+
+# 日志
+flask.log
+flask_stderr.log
+flask_stdout.log
+
+# Python缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# 系统文件
+Thumbs.db
+Desktop.ini

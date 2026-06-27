@@ -1,0 +1,76 @@
+{
+  "_comment": "Demo 展示数据 —— 当真实搜索无结果时的回退模板",
+
+  "college_mapping": {
+    "计算机": "计算机学院",
+    "软件": "计算机学院",
+    "信息": "信息科学技术学院",
+    "人工智能": "计算机学院",
+    "数据": "计算机学院",
+    "网络": "计算机学院",
+    "临床": "医学院",
+    "医学": "医学院",
+    "护理": "医学院",
+    "药学": "医学院",
+    "口腔": "医学院",
+    "法学": "法学院",
+    "法律": "法学院",
+    "经济": "经济管理学院",
+    "金融": "经济管理学院",
+    "管理": "经济管理学院",
+    "会计": "经济管理学院",
+    "工商": "经济管理学院",
+    "机械": "工学院",
+    "电气": "工学院",
+    "自动化": "工学院",
+    "电子": "工学院",
+    "通信": "工学院",
+    "土木": "工学院",
+    "建筑": "工学院",
+    "数学": "理学院",
+    "物理": "理学院",
+    "化学": "理学院",
+    "生物": "理学院",
+    "地理": "理学院",
+    "中文": "文学院",
+    "历史": "文学院",
+    "哲学": "文学院",
+    "外语": "文学院",
+    "新闻": "文学院",
+    "文学": "文学院"
+  },
+
+  "search_templates": [
+    {
+      "title_template": "{university}宿舍条件怎么样？——真实学长学姐评价汇总",
+      "url_template": "https://www.zhihu.com/search?type=content&q={university_encoded}宿舍",
+      "snippet_template": "整理了{university}在校生和毕业生的真实宿舍体验。宿舍分四人间和六人间，配备独立卫浴、空调和热水器。{location}校区宿舍楼较新，住宿条件在{type}中属中上水平。部分宿舍楼配备洗衣机和公共厨房。"
+    },
+    {
+      "title_template": "{university}宿舍环境实拍——多图展示各校区宿舍内部",
+      "url_template": "https://www.dxsbb.com/news/search?keyword={university_encoded}宿舍",
+      "snippet_template": "{university}各校区宿舍实拍照片合集。包含四人间、六人间内部布局，独立卫浴设施，公共区域环境等。{location}校区宿舍楼间距合理，采光良好。住宿费约1200-2000元/年，性价比在同类院校中较高。"
+    },
+    {
+      "title_template": "{university}2025新生宿舍分配方案及实景照片",
+      "url_template": "https://www.gaokao.com/college/dorm/{university_encoded}",
+      "snippet_template": "{university}2025级新生宿舍分配方案：{location}校区宿舍经过去年翻新，新增智能门锁、公共学习空间和健身房。每层配备饮水机和洗衣房。宿舍区绿化率高，步行5-10分钟可达教学楼和食堂。"
+    },
+    {
+      "title_template": "{university}生活攻略：宿舍、食堂、交通全指南",
+      "url_template": "https://www.xiaohongshu.com/search_result?keyword={university_encoded}宿舍生活",
+      "snippet_template": "关于{university}的完整生活体验：宿舍管理规范，晚上11点门禁，但整体环境干净整洁。校内食堂菜品丰富，价格实惠（日均30-40元）。{city}地铁/公交可达校门口，出行便利。周边超市、医院等生活设施齐全。"
+    },
+    {
+      "title_template": "{university}校园住宿指南 | 2026最新版",
+      "url_template": "https://www.eol.cn/dorm/{university_encoded}",
+      "snippet_template": "本指南详细介绍{university}的住宿：宿舍类型（4人间/6人间）、收费标准（1200-2000元/年）、配套设施（空调/热水器/洗衣机/网络）及申请流程。学校提供床上用品统一采购，也可自行携带。{province}省内学生住宿费补贴政策请咨询学校后勤处。"
+    }
+  ],
+
+  "major_template": {
+    "title_template": "{university}{major}专业宿舍安排——直系学长分享",
+    "url_template": "https://www.zhihu.com/search?type=content&q={university_encoded}{major_encoded}宿舍",
+    "snippet_template": "{university}{major}专业的学生通常分配在{location}校区，宿舍距离{university}相关学院教学楼步行约5-10分钟，方便日常上课和实验室往返。本专业学生多集中安排在较新的宿舍楼。"
+  }
+}

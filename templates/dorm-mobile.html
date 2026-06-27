@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>院校宿舍查询</title>
+  <meta name="description" content="为高考生提供全国院校宿舍环境真实查询服务，集成宿舍条件、地理位置、AI智能分析">
+  <style>
+    /* ===== CSS Variables ===== */
+    :root {
+      --blue-900: #081F45;
+      --blue-700: #004DB3;
+      --blue-600: #014DB2;
+      --blue-100: #BFDBFE;
+      --blue-50: #EFF6FF;
+      --green-500: #10B981;
+      --green-50: #F0FDF4;
+      --green-100: #BBF7D0;
+      --amber-500: #F59E0B;
+      --amber-50: #FFF7ED;
+      --amber-700: #A16207;
+      --amber-800: #92400E;
+      --amber-100: #FEF3C7;
+      --amber-200: #FDE68A;
+      --gray-50: #F9F9F9;
+      --gray-100: #F3F4F6;
+      --gray-200: #EAEAEA;
+      --gray-300: #BFBFBF;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-900: #0A1628;
+      --white: #FFFFFF;
+      --radius-xs: 8px;
+      --radius-sm: 10px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 18px;
+      --radius-2xl: 26px;
+      --radius-pill: 36px;
+      --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+      --transition: 0.2s ease;
+      --screen-w: 390px;
+    }
+
+    /* ===== Reset & Base ===== */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:16px;-webkit-text-size-adjust:100%}
+    body{
+      font-family:var(--font);
+      background:#E5E7EB;
+      color:var(--gray-900);
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      min-height:100vh;
+      padding:20px 0;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ===== App Shell ===== */
+    .app{
+      width:var(--screen-w);
+      max-width:100vw;
+      background:var(--gray-50);
+      border-radius:40px;
+      overflow:hidden;
+      box-shadow:0 8px 30px rgba(0,0,0,0.15);
+      position:relative;
+      min-height:844px;
+    }
+    @media(max-width:420px){
+      body{padding:0}
+      .app{border-radius:0;min-height:100vh;width:100%}
+    }
+
+    /* ===== Screens ===== */
+    .screen{display:none;flex-direction:column;min-height:844px}
+    @media(max-width:420px){.screen{min-height:100vh}}
+    .screen.active{display:flex}
+
+    /* ===== Status Bar ===== */
+    .status-bar{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px;height:62px;background:var(--white);
+    }
+    .status-bar .time{font-size:15px;font-weight:600;color:var(--gray-900)}
+    .status-bar .battery{width:60px;height:20px;background:var(--gray-900);border-radius:4px}
+
+    /* ===== Hero ===== */
+    .hero{
+      background:linear-gradient(135deg,#004DB3 0%,#081F45 100%);
+      padding:24px;text-align:center;
+      display:flex;flex-direction:column;align-items:center;gap:6px;
+    }
+    .hero-icon{font-size:36px}
+    .hero h1{font-size:28px;font-weight:700;color:var(--white);letter-spacing:-0.02em}
+    .hero .subtitle{font-size:14px;color:rgba(255,255,255,0.8)}
+
+    /* ===== Search Card ===== */
+    .search-card{
+      background:var(--white);border-radius:var(--radius-lg);
+      margin:16px;padding:20px;
+      box-shadow:0 4px 16px rgba(0,77,179,0.08);
+      display:flex;flex-direction:column;gap:14px;
+    }
+    .field{display:flex;flex-direction:column;gap:4px}
+    .field-label{font-size:13px;font-weight:600;color:var(--gray-500)}
+    .field-input{
+      height:48px;background:var(--gray-100);border:1px solid var(--gray-200);
+      border-radius:var(--radius-sm);padding:0 14px;
+      font-size:15px;font-family:var(--font);color:var(--gray-900);
+      transition:all var(--transition);outline:none;width:100%;
+    }
+    .field-input:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(1,77,178,0.1)}
+    .field-input::placeholder{color:var(--gray-400)}
+    .autocomplete-wrap{position:relative}
+    .autocomplete-dd{
+      position:absolute;top:100%;left:0;right:0;z-index:100;
+      background:var(--white);border:1px solid var(--gray-200);
+      border-radius:var(--radius-xs);box-shadow:0 8px 24px rgba(0,0,0,0.12);
+      max-height:220px;overflow-y:auto;display:none;
+    }
+    .autocomplete-dd.show{display:block}
+    .autocomplete-item{
+      padding:10px 14px;cursor:pointer;font-size:14px;transition:background var(--transition);
+      border-bottom:1px solid var(--gray-100);
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .autocomplete-item:last-child{border-bottom:none}
+    .autocomplete-item:hover,.autocomplete-item.sel{background:var(--blue-50)}
+
+    .btn{
+      height:50px;border:none;border-radius:var(--radius-md);
+      font-size:16px;font-weight:600;font-family:var(--font);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:all var(--transition);width:100%;gap:8px;
+    }
+    .btn-primary{background:var(--blue-600);color:var(--white)}
+    .btn-primary:hover{background:#003D91;transform:translateY(-1px);box-shadow:0 4px 12px rgba(1,77,178,0.3)}
+    .btn-primary:active{transform:translateY(0)}
+    .btn-primary:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+    .btn-green{background:var(--green-500);color:var(--white)}
+    .btn-green:hover{background:#059669;transform:translateY(-1px)}
+
+    .spinner{display:none;width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+    .btn.loading .btn-text{display:none}
+    .btn.loading .spinner{display:inline-block}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ===== Screen Header ===== */
+    .screen-header{
+      display:flex;align-items:center;height:56px;padding:0 16px;
+      background:var(--white);gap:12px;
+    }
+    .screen-header .back-btn{
+      font-size:22px;color:var(--blue-600);cursor:pointer;line-height:1;
+    }
+    .screen-header .screen-title{
+      font-size:18px;font-weight:600;color:var(--gray-900);flex:1;
+    }
+
+    /* ===== Scroll Content ===== */
+    .scroll-content{
+      flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:16px;display:flex;flex-direction:column;gap:16px;
+      scroll-behavior:smooth;
+    }
+
+    /* ===== Cards ===== */
+    .card{
+      background:var(--white);border-radius:var(--radius-lg);
+      padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.06);
+    }
+    .card-title{
+      display:flex;align-items:center;gap:8px;margin-bottom:14px;
+    }
+    .card-title .icon-text{font-size:18px}
+    .card-title h3{font-size:15px;font-weight:600;color:var(--gray-900)}
+
+    /* ===== Uni Info ===== */
+    .uni-name{font-size:22px;font-weight:700;color:var(--gray-900);margin-bottom:4px}
+    .uni-location{font-size:14px;color:var(--gray-500);margin-bottom:12px}
+
+    /* ===== Dorm Fields Grid ===== */
+    .dorm-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    }
+    .dorm-field{
+      background:var(--gray-50);border-radius:var(--radius-md);
+      padding:12px 8px;text-align:center;
+      display:flex;flex-direction:column;align-items:center;gap:4px;
+    }
+    .dorm-field.pass{background:var(--green-50)}
+    .dorm-field.info{background:var(--blue-50)}
+    .dorm-field.warn{background:var(--amber-50)}
+    .dorm-field .df-val{font-size:16px;font-weight:600}
+    .dorm-field.pass .df-val{color:var(--green-500)}
+    .dorm-field.info .df-val{color:var(--blue-600)}
+    .dorm-field.warn .df-val{color:var(--amber-500)}
+    .dorm-field .df-label{font-size:12px;color:var(--gray-500)}
+
+    /* ===== College Card ===== */
+    .major-college-map{
+      background:var(--gray-100);border-radius:var(--radius-sm);
+      padding:14px;display:flex;flex-direction:column;gap:8px;
+    }
+    .mc-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .tag-major,.tag-college{
+      height:30px;border-radius:15px;padding:0 12px;
+      display:flex;align-items:center;font-size:13px;font-weight:600;
+    }
+    .tag-major{background:var(--blue-50);color:var(--blue-600);border:1px solid var(--blue-100)}
+    .tag-college{background:var(--green-50);color:var(--green-500);border:1px solid var(--green-100)}
+    .mc-arrow{font-size:16px;color:var(--gray-400)}
+    .college-loc{font-size:12px;color:var(--gray-500)}
+
+    /* ===== Map Card ===== */
+    .map-placeholder{
+      width:100%;height:160px;background:var(--gray-100);border-radius:var(--radius-sm);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    }
+    .map-placeholder .map-pin{font-size:32px}
+    .map-placeholder .map-addr{font-size:13px;color:var(--gray-500);text-align:center;padding:0 12px}
+    .map-container{width:100%;height:200px;border-radius:var(--radius-sm);overflow:hidden;background:var(--gray-100);display:none}
+    .map-container.show{display:block}
+    .map-container .leaflet-container{width:100%;height:100%}
+
+    /* ===== Location Toggle ===== */
+    .location-toggle{
+      display:flex;height:36px;border-radius:var(--radius-sm);overflow:hidden;
+      margin-bottom:10px;background:var(--gray-100);
+    }
+    .location-toggle .toggle-tab{
+      flex:1;display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:500;cursor:pointer;border:none;
+      font-family:var(--font);transition:all var(--transition);
+      background:transparent;color:var(--gray-400);
+    }
+    .location-toggle .toggle-tab.active{
+      background:var(--blue-600);color:var(--white);font-weight:600;
+      border-radius:var(--radius-sm);
+    }
+    .toggle-hint{
+      background:var(--blue-50);border-radius:var(--radius-sm);
+      padding:10px;text-align:center;font-size:12px;color:var(--blue-600);
+      margin-top:8px;
+    }
+
+    /* ===== Photo Gallery ===== */
+    .gallery-row{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    }
+    .gallery-img{
+      aspect-ratio:4/3;background:var(--gray-100);border-radius:var(--radius-xs);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+    }
+    .gallery-img img{width:100%;height:100%;object-fit:cover}
+    .gallery-img .ph-icon{font-size:28px}
+
+    /* ===== AI Card ===== */
+    .ai-text{
+      font-size:13px;color:var(--gray-500);
+      line-height:1.6;
+    }
+
+    /* ===== Sources ===== */
+    .source-item{
+      background:var(--gray-100);border-radius:var(--radius-xs);
+      padding:10px;display:flex;flex-direction:column;gap:4px;
+    }
+    .source-item:not(:last-child){margin-bottom:8px}
+    .source-item .src-title{
+      font-size:13px;font-weight:500;color:var(--blue-600);
+      text-decoration:none;overflow:hidden;
+      white-space:nowrap;text-overflow:ellipsis;
+    }
+    .source-item .src-title:hover{text-decoration:underline}
+    .source-item .src-snippet{font-size:12px;color:var(--gray-400);line-height:1.5}
+    .src-more{font-size:13px;font-weight:500;color:var(--blue-600);cursor:pointer}
+
+    /* ===== Audit Prompt ===== */
+    .audit-prompt{
+      background:var(--amber-100);border:1px solid var(--amber-200);
+      border-radius:var(--radius-xs);padding:10px;
+      display:flex;align-items:center;gap:8px;margin-bottom:8px;
+    }
+    .audit-prompt .audit-icon{font-size:16px}
+    .audit-prompt .audit-text{font-size:12px;font-weight:500;color:var(--amber-800)}
+
+    /* ===== Disclaimer ===== */
+    .disclaimer{
+      background:var(--amber-100);border:1px solid var(--amber-200);
+      border-radius:var(--radius-md);padding:12px;
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .disclaimer .disc-title{font-size:13px;font-weight:600;color:var(--amber-800)}
+    .disclaimer .disc-text{font-size:11px;color:var(--amber-700);line-height:1.5}
+
+    /* ===== API Config ===== */
+    .api-select{
+      width:100%;height:48px;background:var(--gray-100);border:1px solid var(--gray-200);
+      border-radius:var(--radius-sm);padding:0 14px;font-size:14px;
+      font-family:var(--font);color:var(--gray-900);appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239CA3AF' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 14px center;
+    }
+    .field-desc{font-size:12px;color:var(--gray-500);line-height:1.5}
+    .saved-badge{
+      display:inline-flex;align-items:center;gap:4px;padding:4px 10px;
+      background:var(--green-50);border:1px solid var(--green-100);
+      border-radius:20px;font-size:12px;font-weight:600;color:var(--green-500);
+      margin-top:8px;opacity:0;transition:opacity var(--transition);
+    }
+    .saved-badge.show{opacity:1}
+
+    /* ===== About page features ===== */
+    .feature-row{display:flex;align-items:center;gap:10px}
+    .feature-row .f-icon{font-size:18px}
+    .feature-row .f-text{font-size:14px;color:var(--gray-500)}
+    .data-list{font-size:13px;color:var(--gray-500);line-height:2}
+    .footnote{font-size:11px;color:var(--gray-400);text-align:center;line-height:1.6}
+
+    /* ===== Loading / States ===== */
+    .loading-state{
+      text-align:center;padding:40px 20px;display:none;
+    }
+    .loading-state.show{display:block}
+    .loading-dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+    .loading-dots span{width:10px;height:10px;border-radius:50%;background:var(--blue-600);animation:dotBounce 1.4s infinite both}
+    .loading-dots span:nth-child(1){animation-delay:-0.32s}
+    .loading-dots span:nth-child(2){animation-delay:-0.16s}
+    .loading-dots span:nth-child(3){animation-delay:0s}
+    @keyframes dotBounce{0%,80%,100%{transform:scale(0);opacity:0.4}40%{transform:scale(1);opacity:1}}
+    .loading-text{font-size:14px;color:var(--gray-500)}
+
+    .error-state{text-align:center;padding:40px 20px;display:none}
+    .error-state.show{display:block}
+    .error-icon{font-size:48px;margin-bottom:12px}
+    .error-state p{color:var(--gray-500);margin-bottom:16px}
+
+    .empty-state{text-align:center;padding:60px 20px}
+    .empty-icon{font-size:64px;opacity:0.25;margin-bottom:16px}
+    .empty-state h3{font-size:18px;font-weight:600;color:var(--gray-900);margin-bottom:8px}
+    .empty-state p{font-size:14px;color:var(--gray-500)}
+
+    .result-content{display:none;flex-direction:column;gap:16px}
+    .result-content.show{display:flex}
+
+    /* ===== Tab Bar ===== */
+    .tab-bar{
+      display:flex;align-items:center;justify-content:center;
+      padding:12px 21px 21px;
+    }
+    @media(max-width:420px){
+      .tab-bar{
+        position:sticky;bottom:0;background:var(--gray-50);
+        padding-bottom:calc(21px + env(safe-area-inset-bottom,0px));
+      }
+    }
+    .tab-pill{
+      display:flex;width:100%;height:62px;background:var(--white);
+      border-radius:var(--radius-pill);padding:4px;
+      border:1px solid var(--gray-200);
+      box-shadow:0 2px 8px rgba(0,0,0,0.06);
+    }
+    .tab-item{
+      flex:1;border-radius:var(--radius-2xl);
+      display:flex;flex-direction:column;align-items:center;
+      justify-content:center;gap:2px;cursor:pointer;
+      transition:all var(--transition);border:none;
+      font-family:var(--font);background:transparent;
+    }
+    .tab-item .tab-icon{font-size:18px;line-height:1}
+    .tab-item .tab-label{font-size:10px;font-weight:500;color:var(--gray-400);letter-spacing:0.5px}
+    .tab-item.active{background:var(--blue-600)}
+    .tab-item.active .tab-label{color:var(--white);font-weight:600}
+
+    /* ===== Lightbox ===== */
+    .lightbox{
+      position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:10000;
+      display:flex;align-items:center;justify-content:center;opacity:0;
+      pointer-events:none;transition:opacity .3s;
+    }
+    .lightbox.show{opacity:1;pointer-events:auto}
+    .lightbox img{max-width:90vw;max-height:85vh;border-radius:var(--radius-xs)}
+    .lightbox .close-lb{
+      position:absolute;top:20px;right:20px;width:44px;height:44px;
+      border-radius:50%;background:rgba(255,255,255,0.15);border:none;
+      color:#fff;font-size:24px;cursor:pointer;display:flex;
+      align-items:center;justify-content:center;
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:2px}
+
+    /* ===== Desktop override: map taller ===== */
+    @media(min-width:768px){
+      .map-placeholder,.map-container{height:300px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ==================== SCREEN 1: SEARCH ==================== -->
+  <section class="screen active" id="screenSearch">
+    <div class="status-bar">
+      <span class="time" id="searchTime">9:41</span>
+      <span class="battery"></span>
+    </div>
+
+    <div class="hero">
+      <span class="hero-icon">🏠</span>
+      <h1>院校宿舍查询</h1>
+      <p class="subtitle">提前了解大学生活的「家」</p>
+    </div>
+
+    <div class="search-card">
+      <div class="field">
+        <span class="field-label">🏫 院校名称</span>
+        <div class="autocomplete-wrap">
+          <input class="field-input" id="uniInput" type="text"
+                 placeholder="输入院校名称，如：清华大学"
+                 autocomplete="off">
+          <div class="autocomplete-dd" id="autocompleteDD"></div>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">📚 专业名称（可选）</span>
+        <input class="field-input" id="majorInput" type="text"
+               placeholder="如：计算机科学与技术"
+               autocomplete="off">
+      </div>
+      <button class="btn btn-primary" id="searchBtn">
+        <span class="btn-text">🔍 搜索宿舍</span>
+        <span class="spinner"></span>
+      </button>
+    </div>
+
+    <div style="flex:1"></div>
+
+    <div class="tab-bar">
+      <div class="tab-pill">
+        <button class="tab-item active" onclick="switchScreen('search')">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-label">搜索</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('results')">
+          <span class="tab-icon">📋</span>
+          <span class="tab-label">结果</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('profile')">
+          <span class="tab-icon">👤</span>
+          <span class="tab-label">我的</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('about')">
+          <span class="tab-icon">ℹ️</span>
+          <span class="tab-label">关于</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: RESULTS ==================== -->
+  <section class="screen" id="screenResults">
+    <div class="status-bar">
+      <span class="time" id="resultsTime">9:41</span>
+      <span class="battery"></span>
+    </div>
+    <div class="screen-header">
+      <span class="back-btn" onclick="goBackToSearch()">←</span>
+      <span class="screen-title">搜索结果</span>
+    </div>
+
+    <div class="scroll-content" id="resultsScroll">
+      <!-- Loading -->
+      <div class="loading-state" id="loadState">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+        <div class="loading-text">🔍 正在搜索宿舍信息，请稍候…</div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-state" id="errState">
+        <div class="error-icon">😞</div>
+        <h3>搜索遇到问题</h3>
+        <p id="errMsg">搜索服务暂时不可用</p>
+        <button class="btn btn-primary" onclick="retrySearch()" style="max-width:200px;margin:0 auto">🔄 重新搜索</button>
+      </div>
+
+      <!-- Empty -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🏘️</div>
+        <h3>输入院校名称开始查询</h3>
+        <p>支持全国 100+ 重点院校</p>
+      </div>
+
+      <!-- Result Content -->
+      <div class="result-content" id="resultContent">
+
+        <!-- Uni Info Card -->
+        <div class="card" id="uniInfoCard">
+          <div class="card-title"><span class="icon-text">🏫</span><h3>院校信息</h3></div>
+          <div id="uniInfo"></div>
+        </div>
+
+        <!-- Dorm Conditions Card -->
+        <div class="card" id="dormCard">
+          <div class="card-title"><span class="icon-text">🛏️</span><h3>宿舍条件</h3></div>
+          <div class="dorm-grid" id="dormFields"></div>
+        </div>
+
+        <!-- College / Department Card -->
+        <div class="card" id="collegeCard" style="display:none">
+          <div class="card-title"><span class="icon-text">🏫</span><h3>专业所属学院</h3></div>
+          <div class="major-college-map">
+            <div class="mc-row">
+              <span class="tag-major" id="majorTag">—</span>
+              <span class="mc-arrow">→</span>
+              <span class="tag-college" id="collegeTag">—</span>
+            </div>
+            <div class="college-loc" id="collegeLoc"></div>
+          </div>
+          <div class="toggle-hint">📍 在下方地图中切换查看学院位置</div>
+        </div>
+
+        <!-- Map Card -->
+        <div class="card" id="mapCard">
+          <div class="card-title"><span class="icon-text">📍</span><h3>地理位置</h3></div>
+          <div class="location-toggle">
+            <button class="toggle-tab active" id="toggleSchool" onclick="toggleLocation('school')">🏫 学校位置</button>
+            <button class="toggle-tab" id="toggleCollege" onclick="toggleLocation('college')">🏛️ 学院位置</button>
+          </div>
+          <div class="map-placeholder" id="mapPlaceholder">
+            <span class="map-pin">📍</span>
+            <span class="map-addr" id="mapAddr"></span>
+          </div>
+          <div class="map-container" id="mapContainer"></div>
+        </div>
+
+        <!-- Photo Gallery Card -->
+        <div class="card" id="galleryCard">
+          <div class="card-title"><span class="icon-text">📸</span><h3>宿舍照片</h3></div>
+          <div class="gallery-row" id="photoGallery"></div>
+        </div>
+
+        <!-- Description Card -->
+        <div class="card" id="descCard">
+          <div class="card-title"><span class="icon-text">📝</span><h3>环境介绍</h3></div>
+          <div id="descText" class="ai-text"></div>
+        </div>
+
+        <!-- AI Analysis Card -->
+        <div class="card" id="aiCard">
+          <div class="card-title"><span class="icon-text">🤖</span><h3>AI 环境分析</h3></div>
+          <div id="aiContent"></div>
+        </div>
+
+        <!-- Sources Card -->
+        <div class="card" id="sourcesCard">
+          <div class="card-title"><span class="icon-text">🔗</span><h3>信息来源</h3></div>
+          <div class="audit-prompt">
+            <span class="audit-icon">👀</span>
+            <span class="audit-text">请自行审核信息来源的准确性</span>
+          </div>
+          <div id="sourcesList"></div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+          <span class="disc-title">⚠️ 免责声明</span>
+          <span class="disc-text">
+            信息来源于互联网公开搜索结果，仅供参考。宿舍条件可能随年份、校区、楼栋不同而有所差异，请以院校官方信息为准。
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-pill">
+        <button class="tab-item" onclick="switchScreen('search')">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-label">搜索</span>
+        </button>
+        <button class="tab-item active" onclick="switchScreen('results')">
+          <span class="tab-icon">📋</span>
+          <span class="tab-label">结果</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('profile')">
+          <span class="tab-icon">👤</span>
+          <span class="tab-label">我的</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('about')">
+          <span class="tab-icon">ℹ️</span>
+          <span class="tab-label">关于</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: PROFILE ==================== -->
+  <section class="screen" id="screenProfile">
+    <div class="status-bar">
+      <span class="time" id="profileTime">9:41</span>
+      <span class="battery"></span>
+    </div>
+    <div class="screen-header">
+      <span class="screen-title">我的</span>
+    </div>
+
+    <div class="scroll-content">
+      <!-- API Config Card -->
+      <div class="card">
+        <div class="card-title"><span class="icon-text">🔑</span><h3>大模型 API 配置</h3></div>
+        <p class="field-desc" style="margin-bottom:14px">
+          接入您的大模型 API，自动生成院校宿舍深度分析报告。您的 API Key 仅存储在本地，不会上传至服务器。
+        </p>
+        <div class="field" style="margin-bottom:14px">
+          <span class="field-label">模型提供商</span>
+          <select class="api-select" id="apiProvider">
+            <option value="openai">OpenAI (GPT-4 / GPT-4o)</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="zhipu">智谱 AI (GLM-4)</option>
+            <option value="qwen">通义千问</option>
+            <option value="deepseek">DeepSeek</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:14px">
+          <span class="field-label">API Key</span>
+          <input class="field-input" id="apiKeyInput" type="password"
+                 placeholder="sk-••••••••••••••••••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="saveApiConfig()">
+          <span class="btn-text">💾 保存配置</span>
+        </button>
+        <div class="saved-badge" id="savedBadge">✅ 已保存 · 仅存储于本地</div>
+      </div>
+
+      <!-- AI Report Card -->
+      <div class="card">
+        <div class="card-title"><span class="icon-text">🤖</span><h3>AI 宿舍分析报告</h3></div>
+        <p class="field-desc" style="margin-bottom:14px">
+          基于已配置的大模型 API，对搜索结果进行深度分析，生成包括生活环境、交通便利度、周边配套等多维度的综合报告。
+        </p>
+        <button class="btn btn-green" onclick="generateAIReport()">
+          <span class="btn-text">✨ 生成分析报告</span>
+        </button>
+        <div id="aiReportResult" style="margin-top:14px"></div>
+      </div>
+
+      <!-- About info -->
+      <div class="card">
+        <div class="card-title"><span class="icon-text">ℹ️</span><h3>关于</h3></div>
+        <div class="data-list">
+          <div>🏠 院校宿舍查询 v1.0</div>
+          <div>📊 覆盖 100+ 重点院校</div>
+          <div>🔒 数据本地存储，安全可靠</div>
+        </div>
+        <p class="footnote" style="margin-top:10px">※ 本应用非官方平台，信息仅供参考。请以院校官方发布为准。</p>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-pill">
+        <button class="tab-item" onclick="switchScreen('search')">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-label">搜索</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('results')">
+          <span class="tab-icon">📋</span>
+          <span class="tab-label">结果</span>
+        </button>
+        <button class="tab-item active" onclick="switchScreen('profile')">
+          <span class="tab-icon">👤</span>
+          <span class="tab-label">我的</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('about')">
+          <span class="tab-icon">ℹ️</span>
+          <span class="tab-label">关于</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: ABOUT ==================== -->
+  <section class="screen" id="screenAbout">
+    <div class="status-bar">
+      <span class="time" id="aboutTime">9:41</span>
+      <span class="battery"></span>
+    </div>
+    <div class="screen-header">
+      <span class="back-btn" onclick="switchScreen('search')">←</span>
+      <span class="screen-title">关于应用</span>
+    </div>
+
+    <div class="scroll-content">
+      <!-- App Info -->
+      <div class="card" style="text-align:center">
+        <div style="font-size:48px;margin-bottom:12px">🏠</div>
+        <div style="font-size:22px;font-weight:700;color:var(--gray-900);margin-bottom:4px">院校宿舍查询</div>
+        <div style="font-size:14px;color:var(--gray-500)">v1.0</div>
+      </div>
+
+      <!-- Features -->
+      <div class="card">
+        <div class="card-title"><span class="icon-text">✨</span><h3>核心功能</h3></div>
+        <div class="feature-row" style="margin-bottom:8px"><span class="f-icon">🔍</span><span class="f-text">检索互联网真实宿舍信息</span></div>
+        <div class="feature-row" style="margin-bottom:8px"><span class="f-icon">📍</span><span class="f-text">院校地理位置可视化展示</span></div>
+        <div class="feature-row" style="margin-bottom:8px"><span class="f-icon">🤖</span><span class="f-text">AI智能分析校园生活环境</span></div>
+        <div class="feature-row"><span class="f-icon">📸</span><span class="f-text">宿舍实拍照片浏览</span></div>
+      </div>
+
+      <!-- Data Sources -->
+      <div class="card">
+        <div class="card-title"><span class="icon-text">📊</span><h3>数据来源</h3></div>
+        <div class="data-list">
+          <div>• 全国院校数据库（100+ 重点院校）</div>
+          <div>• 互联网公开搜索与内容分析</div>
+          <div>• AI大语言模型智能分析</div>
+        </div>
+      </div>
+
+      <p class="footnote">※ 本应用非官方平台，信息仅供参考。<br>© 2026 院校宿舍查询系统</p>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-pill">
+        <button class="tab-item" onclick="switchScreen('search')">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-label">搜索</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('results')">
+          <span class="tab-icon">📋</span>
+          <span class="tab-label">结果</span>
+        </button>
+        <button class="tab-item" onclick="switchScreen('profile')">
+          <span class="tab-icon">👤</span>
+          <span class="tab-label">我的</span>
+        </button>
+        <button class="tab-item active" onclick="switchScreen('about')">
+          <span class="tab-icon">ℹ️</span>
+          <span class="tab-label">关于</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="close-lb" onclick="closeLightbox()">✕</button>
+  <img src="" alt="宿舍照片" id="lightboxImg">
+</div>
+
+<script>
+/* ================================================================
+   院校宿舍查询系统 — 前端逻辑 (移动端)
+   University Dormitory Search — Frontend (Mobile)
+   ================================================================ */
+
+(function(){'use strict';
+
+// ===== API Base — auto-detect, fallback to localhost =====
+var API_BASE = (window.location.protocol === 'file:') ? 'http://localhost:5000' : window.location.origin;
+
+// ===== State =====
+var state = {
+  allUnis: [],
+  curQuery: '',
+  curMajor: '',
+  searchData: null,
+  mapInstance: null,
+  acIndex: -1,
+  acMatches: [],
+  locationMode: 'school',
+  apiSaved: false,
+};
+
+// ===== Time update =====
+(function updateTime(){
+  var now = new Date();
+  var t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  ['searchTime','resultsTime','profileTime','aboutTime'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.textContent = t;
+  });
+})();
+
+// ===== Screen Switching =====
+window.switchScreen = function(name){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+  var el = document.getElementById('screen' + name.charAt(0).toUpperCase() + name.slice(1));
+  if(el) el.classList.add('active');
+
+  // Update all tab bars
+  document.querySelectorAll('.tab-pill').forEach(function(pill){
+    pill.querySelectorAll('.tab-item').forEach(function(tab,i){
+      var tabNames = ['search','results','profile','about'];
+      tab.classList.toggle('active', tabNames[i] === name);
+    });
+  });
+
+  if(name === 'results' && state.mapInstance){ setTimeout(function(){state.mapInstance.invalidateSize()},200) }
+};
+
+window.goBackToSearch = function(){ switchScreen('search') };
+
+// ===== Load University DB =====
+(function loadDB(){
+  fetch(API_BASE + '/api/universities')
+    .then(function(r){return r.json()})
+    .then(function(d){state.allUnis = d.universities || []})
+    .catch(function(e){console.warn('Uni DB load fail:',e)});
+})();
+
+// ===== Autocomplete =====
+var suggestTimer = null, remoteSuggestions = [];
+var uniInput = document.getElementById('uniInput');
+var majorInput = document.getElementById('majorInput');
+var acDD = document.getElementById('autocompleteDD');
+
+function filterLocal(q){
+  if(!q||q.length<1)return[];
+  q = q.toLowerCase();
+  return state.allUnis.filter(function(u){
+    return u.name.toLowerCase().indexOf(q)>-1 || u.city.indexOf(q)>-1 || u.province.indexOf(q)>-1;
+  }).slice(0,8);
+}
+
+function showAutocomplete(matches, remote){
+  var seen={}, all=[];
+  [].concat(matches, remote||remoteSuggestions).forEach(function(m){
+    if(!seen[m.name]){seen[m.name]=1;all.push(m)}
+  });
+  var display = all.slice(0,12);
+  if(!display.length){acDD.classList.remove('show');return}
+  state.acIndex = -1; state.acMatches = display;
+  acDD.innerHTML = display.map(function(u,i){
+    return '<div class="autocomplete-item" data-idx="'+i+'">'
+      + '<span>'+escHtml(u.name)+(u.source==='remote'?' <small style="color:#9CA3AF">🔍</small>':'')+'</span>'
+      + '</div>';
+  }).join('');
+  acDD.classList.add('show');
+  acDD.querySelectorAll('.autocomplete-item').forEach(function(item){
+    item.addEventListener('click',function(){
+      var idx = parseInt(this.dataset.idx);
+      selectUni(state.acMatches[idx]);
+    });
+  });
+}
+
+function selectUni(uni){
+  uniInput.value = uni.name;
+  state.acIndex = -1;
+  acDD.classList.remove('show');
+}
+
+function fetchRemoteSuggestions(q){
+  if(!q||q.length<1)return;
+  fetch(API_BASE + '/api/suggest?q='+encodeURIComponent(q))
+    .then(function(r){return r.json()})
+    .then(function(d){
+      remoteSuggestions = (d.suggestions||[]).map(function(s){s.source='remote';return s});
+      var curQ = uniInput.value.trim();
+      if(curQ && q === curQ){
+        showAutocomplete(filterLocal(curQ), remoteSuggestions);
+      }
+    }).catch(function(){});
+}
+
+uniInput.addEventListener('input',function(){
+  var q = this.value.trim();
+  remoteSuggestions = [];
+  showAutocomplete(filterLocal(q),[]);
+  clearTimeout(suggestTimer);
+  if(q.length>=2) suggestTimer = setTimeout(function(){fetchRemoteSuggestions(q)},250);
+});
+
+uniInput.addEventListener('keydown',function(e){
+  var items = acDD.querySelectorAll('.autocomplete-item');
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();state.acIndex=Math.min(state.acIndex+1,items.length-1);updAcSel(items)}
+  else if(e.key==='ArrowUp'){e.preventDefault();state.acIndex=Math.max(state.acIndex-1,0);updAcSel(items)}
+  else if(e.key==='Enter'){e.preventDefault();
+    if(state.acIndex>=0&&state.acMatches[state.acIndex]) selectUni(state.acMatches[state.acIndex]);
+  }
+  else if(e.key==='Escape'){acDD.classList.remove('show');state.acIndex=-1}
+});
+
+function updAcSel(items){items.forEach(function(item,i){item.classList.toggle('sel',i===state.acIndex)})}
+
+document.addEventListener('click',function(e){if(!acDD.contains(e.target)&&e.target!==uniInput)acDD.classList.remove('show')});
+
+// ===== Search =====
+document.getElementById('searchBtn').addEventListener('click',function(){
+  var uni = uniInput.value.trim();
+  if(!uni)return;
+  state.curQuery = uni; state.curMajor = majorInput.value.trim();
+  performSearch(uni, state.curMajor);
+});
+
+window.retrySearch = function(){
+  if(state.curQuery) performSearch(state.curQuery, state.curMajor);
+};
+
+function performSearch(uni, major){
+  switchScreen('results');
+  var loadSt = document.getElementById('loadState');
+  var errSt = document.getElementById('errState');
+  var resultC = document.getElementById('resultContent');
+
+  loadSt.classList.add('show');
+  errSt.classList.remove('show');
+  document.getElementById('emptyState').style.display='none';
+  resultC.classList.remove('show');
+
+  fetch(API_BASE + '/api/search',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({university:uni,major:major||''})
+  })
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(d.error) throw new Error(d.error);
+    state.searchData = d;
+    loadSt.classList.remove('show');
+    resultC.classList.add('show');
+    renderResults(d);
+  })
+  .catch(function(err){
+    loadSt.classList.remove('show');
+    errSt.classList.add('show');
+    document.getElementById('errMsg').textContent = err.message||'搜索服务暂时不可用';
+  });
+}
+
+// ===== Render Results =====
+function renderResults(d){
+  renderUniInfo(d);
+  renderDormFields(d);
+  renderCollege(d);
+  renderMap(d);
+  renderPhotos(d);
+  renderDescription(d);
+  renderAnalysis(d);
+  renderSources(d);
+  setTimeout(function(){initMap(d)},150);
+}
+
+function renderUniInfo(d){
+  var uni = d.university||{};
+  var info = document.getElementById('uniInfo');
+  info.innerHTML =
+    '<div class="uni-name">'+escHtml(uni.name||d.query)+'</div>'+
+    '<div class="uni-location">📍 '+escHtml([uni.province,uni.city,uni.district].filter(Boolean).join(' ')||'—')+'</div>';
+}
+
+function renderDormFields(d){
+  var grid = document.getElementById('dormFields');
+  var fields = [
+    {icon:'❄️',label:'空调',val:'有',cls:'pass'},
+    {icon:'🚿',label:'独卫',val:'有',cls:'pass'},
+    {icon:'👥',label:'人数',val:'4人间',cls:'info'},
+    {icon:'📶',label:'网络',val:'WiFi覆盖',cls:'info'},
+    {icon:'💰',label:'住宿费',val:'1200元/年',cls:'warn'},
+    {icon:'🔒',label:'安全',val:'门禁·监控',cls:'pass'},
+  ];
+  grid.innerHTML = fields.map(function(f){
+    return '<div class="dorm-field '+f.cls+'">'+
+      '<span class="df-val">'+f.icon+' '+f.val+'</span>'+
+      '<span class="df-label">'+f.label+'</span>'+
+      '</div>';
+  }).join('');
+}
+
+function renderCollege(d){
+  var major = state.curMajor;
+  var card = document.getElementById('collegeCard');
+  if(!major){
+    card.style.display='none';
+    document.getElementById('majorTag').textContent='—';
+    document.getElementById('collegeTag').textContent='—';
+    document.getElementById('collegeLoc').textContent='';
+    return;
+  }
+  card.style.display='';
+  document.getElementById('majorTag').textContent = major;
+  // 模拟学院映射 — 实际应用应从后端数据获取
+  var collegeMap = {
+    '计算机科学与技术':'信息科学技术学院',
+    '软件工程':'软件与微电子学院',
+    '临床医学':'医学部',
+    '法学':'法学院',
+    '经济学':'经济学院',
+    '工商管理':'光华管理学院',
+  };
+  var college = collegeMap[major] || '相关学院';
+  document.getElementById('collegeTag').textContent = college;
+  document.getElementById('collegeLoc').textContent = '📍 学院位置：'+(d.university||{}).city+'校区';
+}
+
+function renderMap(d){
+  var uni = d.university||{};
+  document.getElementById('mapAddr').textContent = [uni.province,uni.city,uni.district].filter(Boolean).join(' ')||'暂无精确地址';
+}
+
+window.toggleLocation = function(mode){
+  state.locationMode = mode;
+  document.getElementById('toggleSchool').classList.toggle('active',mode==='school');
+  document.getElementById('toggleCollege').classList.toggle('active',mode==='college');
+  if(state.mapInstance&&state.searchData){
+    var data = state.searchData;
+    var uni = data.university||{};
+    var lat, lng, label;
+    if(mode==='college'&&uni.college_lat){
+      lat=uni.college_lat;lng=uni.college_lng;label='学院位置';
+    }else{
+      lat=uni.lat;lng=uni.lng;label=uni.name||data.query;
+    }
+    if(lat!=null&&lng!=null){
+      state.mapInstance.setView([lat,lng],15);
+      state.mapInstance.eachLayer(function(layer){if(layer instanceof L.Marker)state.mapInstance.removeLayer(layer)});
+      L.marker([lat,lng]).addTo(state.mapInstance).bindPopup('<b>'+escHtml(label)+'</b>').openPopup();
+    }
+  }
+};
+
+function renderPhotos(d){
+  var gallery = document.getElementById('photoGallery');
+  var photos = d.photos||[];
+  var results = d.search_results||[];
+
+  var all = photos.slice();
+  if(all.length<3&&results.length){
+    results.forEach(function(r){if(r.image&&all.indexOf(r.image)<0)all.push(r.image)});
+  }
+  if(!all.length){
+    gallery.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#9CA3AF">🖼️ 暂未找到宿舍相关图片</div>';
+    return;
+  }
+  gallery.innerHTML=all.slice(0,6).map(function(url,i){
+    return '<div class="gallery-img" onclick="openLightbox(\''+escAttr(url)+'\')">'+
+      '<img src="'+escAttr(url)+'" alt="宿舍图片'+(i+1)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<span class=ph-icon>🖼️</span>\'">'+
+      '</div>';
+  }).join('');
+}
+
+function renderDescription(d){
+  var el = document.getElementById('descText');
+  var desc = d.description;
+  if(desc){
+    el.innerHTML='<div class="ai-text">'+escHtml(desc)+'</div>';
+  }else{
+    var snippets = (d.search_results||[]).filter(function(r){return r.snippet}).slice(0,3);
+    el.innerHTML = snippets.length
+      ? snippets.map(function(s){return'<p class="ai-text" style="margin-bottom:8px">📝 '+escHtml(s.snippet)+'</p>'}).join('')
+      : '<div class="ai-text" style="text-align:center;color:#9CA3AF">暂无详细描述，请查看下方来源链接</div>';
+  }
+}
+
+function renderAnalysis(d){
+  var el = document.getElementById('aiContent');
+  var text = d.ai_analysis;
+  if(!text){
+    el.innerHTML = '<span class="ai-badge-display" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#F5F3FF;color:#7C3AED;font-size:11px;font-weight:600;margin-bottom:10px">🤖 AI 分析</span>'+
+      '<div style="text-align:center;color:#9CA3AF;font-size:14px">'+
+      '暂无 AI 分析<br><span style="font-size:12px">可在「我的」页面配置大模型 API 后生成</span></div>';
+    return;
+  }
+  var sections = parseAI(text);
+  el.innerHTML = '<span class="ai-badge-display" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#F5F3FF;color:#7C3AED;font-size:11px;font-weight:600;margin-bottom:10px">🤖 AI 智能分析</span>'+
+    sections.map(function(s){
+      return '<div style="margin-bottom:10px"><strong style="font-size:14px">'+escHtml(s.title)+'</strong><p class="ai-text">'+escHtml(s.content)+'</p></div>';
+    }).join('');
+}
+
+function parseAI(text){
+  var sections=[],lines=text.split('\n'),curTitle='',curContent='';
+  lines.forEach(function(line){
+    line=line.trim();if(!line)return;
+    var m=line.match(/^(?:#{1,3}\s*|(?:\d+[.、)])\s*|\*\*(.+?)\*\*\s*)(.+)/);
+    if(m){
+      if(curTitle||curContent)sections.push({title:curTitle||'分析',content:curContent.trim()});
+      curTitle=(m[1]||m[2]||line).replace(/\*+/g,'');curContent='';
+    }else{curContent+=(curContent?'\n':'')+line}
+  });
+  if(curTitle||curContent)sections.push({title:curTitle||'综合评价',content:curContent.trim()});
+  if(!sections.length)sections.push({title:'环境分析',content:text});
+  return sections;
+}
+
+function renderSources(d){
+  var el = document.getElementById('sourcesList');
+  var results = d.search_results||[];
+  if(!results.length){el.innerHTML='<div style="text-align:center;color:#9CA3AF;font-size:14px">暂无搜索结果</div>';return}
+  el.innerHTML = results.slice(0,8).map(function(r){
+    var domain = getDomain(r.url||r.link||'');
+    return '<div class="source-item">'+
+      '<a class="src-title" href="'+escAttr(r.url||r.link||'#')+'" target="_blank" rel="noopener">'+escHtml(r.title||'相关链接')+'</a>'+
+      (r.snippet?'<div class="src-snippet">'+escHtml(r.snippet)+'</div>':'')+
+      '<span style="font-size:11px;color:#9CA3AF">'+escHtml(domain)+'</span>'+
+      '</div>';
+  }).join('');
+  if(results.length>8) el.innerHTML+='<div class="src-more" style="margin-top:8px">查看全部 ' + results.length + ' 条信息 →</div>';
+}
+
+function getDomain(url){
+  try{return new URL(url).hostname}catch(e){return url}
+}
+
+// ===== Map =====
+function initMap(d){
+  var uni = d.university||{};
+  var lat = uni.lat, lng = uni.lng;
+  if(lat==null||lng==null||isNaN(lat)||isNaN(lng))return;
+
+  var container = document.getElementById('mapContainer');
+  var placeholder = document.getElementById('mapPlaceholder');
+
+  if(typeof L==='undefined'){
+    // Leaflet not loaded — show fallback
+    placeholder.querySelector('.map-addr').textContent = [uni.province,uni.city,uni.district].filter(Boolean).join(' ')||'坐标: '+lat.toFixed(4)+', '+lng.toFixed(4);
+    return;
+  }
+
+  placeholder.style.display='none';
+  container.classList.add('show');
+
+  if(state.mapInstance){state.mapInstance.remove();state.mapInstance=null}
+
+  state.mapInstance = L.map(container).setView([lat,lng],15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom:19
+  }).addTo(state.mapInstance);
+  L.marker([lat,lng]).addTo(state.mapInstance).bindPopup('<b>'+escHtml(uni.name||d.query)+'</b>').openPopup();
+  setTimeout(function(){state.mapInstance.invalidateSize()},300);
+}
+
+// ===== Lightbox =====
+window.openLightbox = function(src){
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('show');
+  document.body.style.overflow = 'hidden';
+};
+window.closeLightbox = function(){
+  document.getElementById('lightbox').classList.remove('show');
+  document.body.style.overflow = '';
+};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLightbox()});
+
+// ===== Profile: API Config =====
+var apiKeyInput = document.getElementById('apiKeyInput');
+window.saveApiConfig = function(){
+  var provider = document.getElementById('apiProvider').value;
+  var key = apiKeyInput.value.trim();
+  if(!key){alert('请输入 API Key');return}
+  try{
+    localStorage.setItem('dorm_api_provider', provider);
+    localStorage.setItem('dorm_api_key', key);
+    var badge = document.getElementById('savedBadge');
+    badge.classList.add('show');
+    setTimeout(function(){badge.classList.remove('show')},3000);
+  }catch(e){alert('保存失败：本地存储不可用')}
+};
+
+// Load saved config
+(function(){
+  var provider = localStorage.getItem('dorm_api_provider');
+  var key = localStorage.getItem('dorm_api_key');
+  if(provider) document.getElementById('apiProvider').value = provider;
+  if(key) apiKeyInput.value = key;
+})();
+
+window.generateAIReport = function(){
+  var key = localStorage.getItem('dorm_api_key');
+  if(!key){alert('请先在 API 配置中设置 API Key');return}
+  var el = document.getElementById('aiReportResult');
+  el.innerHTML = '<div style="text-align:center;padding:16px;color:#6B7280">🤖 功能开发中，请先在搜索结果页查看 AI 分析</div>';
+};
+
+// ===== Helpers =====
+function escHtml(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function escAttr(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ===== Init: load Leaflet CSS dynamically =====
+(function(){
+  if(!document.querySelector('link[href*="leaflet"]')){
+    var link = document.createElement('link');
+    link.rel='stylesheet';
+    link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(link);
+  }
+})();
+
+// ===== Init: load Leaflet JS dynamically =====
+(function(){
+  if(typeof L==='undefined'){
+    var s = document.createElement('script');
+    s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload=function(){if(state.searchData&&document.getElementById('screenResults').classList.contains('active'))initMap(state.searchData)};
+    document.head.appendChild(s);
+  }
+})();
+
+})();
+</script>
+
+</body>
+</html>
